@@ -9,6 +9,22 @@ services:
       - "5432:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U app -d mydb"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  api:
+    build: ./app
+    environment:
+      DATABASE_URL: postgresql+psycopg2://app:app@db:5432/mydb
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+       - "8000:8000"
 
 volumes:
   pgdata:
+
