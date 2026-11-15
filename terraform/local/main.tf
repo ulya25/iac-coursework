@@ -27,9 +27,9 @@ resource "docker_container" "db" {
   image = docker_image.postgres.image_id
 
   env = [
-    "POSTGRES_USER=app",
-    "POSTGRES_PASSWORD=app",
-    "POSTGRES_DB=mydb",
+    "POSTGRES_USER=${var.db_user}",
+    "POSTGRES_PASSWORD=${var.db_password}",
+    "POSTGRES_DB=${var.db_name}",
   ]
 
   networks_advanced {
@@ -47,7 +47,7 @@ resource "docker_container" "db" {
   }
 
   healthcheck {
-    test     = ["CMD-SHELL", "pg_isready -U app -d mydb"]
+    test     = ["CMD-SHELL", "pg_isready -U ${var.db_user} -d ${var.db_name}"]
     interval = "3s"
     timeout  = "3s"
     retries  = 20
@@ -69,7 +69,7 @@ resource "docker_container" "api" {
   image = docker_image.api.image_id
 
   env = [
-    "DATABASE_URL=postgresql+psycopg2://app:app@library-db:5432/mydb",
+    "DATABASE_URL=postgresql+psycopg2://${var.db_user}:${var.db_password}@library-db:5432/${var.db_name}",
   ]
 
   networks_advanced {
