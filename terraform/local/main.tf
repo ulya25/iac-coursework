@@ -10,7 +10,7 @@ terraform {
 provider "docker" {}
 
 resource "docker_network" "app" {
-  name = "library-net"
+  name        = "library-net"
 }
 
 resource "docker_volume" "pgdata" {
